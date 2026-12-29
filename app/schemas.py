@@ -12,6 +12,6 @@ class ContactCreate(BaseModel):
 class ContactResponse(BaseModel):
     id: int
     first_name: str
-    last_name: str
-    phone: str
+    last_name: str | None
+    phone: str | None
     email: EmailStr
