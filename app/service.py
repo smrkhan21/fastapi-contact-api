@@ -41,7 +41,4 @@ def update_contact(db: Session, contact: Contact, data: ContactCreate):
 
 def delete_contact(db: Session, contact: Contact):
     db.delete(contact)
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
+    db.commit()
