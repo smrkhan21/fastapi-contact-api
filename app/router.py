@@ -35,3 +35,20 @@ def list_contacts(db: DbSession):
 @router.get("/{contact_id}", response_model=ContactResponse)
 def find_contact(db: DbSession, contact_id: int):
     return get_contact_or_404(db, contact_id)
+
+
+@router.put("/{contact_id}", response_model=ContactResponse)
+def update_contact(db: DbSession, contact_id: int, data: ContactCreate):
+    contact = get_contact_or_404(db, contact_id)
+    contactUpdated = service.update_contact(db, contact, data)
+
+    if contactUpdated is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Email already exists")
+
+    return contactUpdated
+
+
+@router.delete("/{contact_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_contact(db: DbSession, contact_id: int):
+    contact = get_contact_or_404(db, contact_id)
+    return service.delete_contact(db, contact)

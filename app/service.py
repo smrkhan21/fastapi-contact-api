@@ -25,3 +25,23 @@ def list_contacts(db: Session):
 
 def find_contact(db: Session, contact_id: int):
     return db.get(Contact, contact_id)
+
+
+def update_contact(db: Session, contact: Contact, data: ContactCreate):
+    for field, value in data.model_dump().items():
+        setattr(contact, field, value)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return None
+    db.refresh(contact)
+    return contact
+
+
+def delete_contact(db: Session, contact: Contact):
+    db.delete(contact)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
