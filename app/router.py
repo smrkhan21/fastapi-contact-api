@@ -21,7 +21,10 @@ def get_contact_or_404(db: DbSession, contact_id: int):
 
 @router.post("", response_model=ContactResponse, status_code=status.HTTP_201_CREATED)
 def create_contact(data: ContactCreate, db: DbSession):
-    return service.create_contact(db, data)
+    contact = service.create_contact(db, data)
+    if contact is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Email already exists")
+    return contact
 
 
 @router.get("", response_model=list[ContactResponse])
