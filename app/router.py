@@ -40,12 +40,12 @@ def find_contact(db: DbSession, contact_id: int):
 @router.put("/{contact_id}", response_model=ContactResponse)
 def update_contact(db: DbSession, contact_id: int, data: ContactCreate):
     contact = get_contact_or_404(db, contact_id)
-    contactUpdated = service.update_contact(db, contact, data)
+    contact_updated = service.update_contact(db, contact, data)
 
-    if contactUpdated is None:
+    if contact_updated is None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Email already exists")
 
-    return contactUpdated
+    return contact_updated
 
 
 @router.delete("/{contact_id}", status_code=status.HTTP_204_NO_CONTENT)
