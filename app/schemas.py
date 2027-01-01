@@ -30,3 +30,9 @@ class ContactResponse(BaseModel):
     email: EmailStr
     created_at: datetime
     company_id: int | None
+    company_name: str | None
+
+
+class ContactList(BaseModel):
+    items: list[ContactResponse]
+    total: int

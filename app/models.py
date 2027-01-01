@@ -30,3 +30,9 @@ class Contact(Base):
         ForeignKey("companies.id", name="fk_contacts_company_id")
     )
     company: Mapped[Company | None] = relationship(back_populates="contacts")
+
+    @property
+    def company_name(self) -> str | None:
+        if self.company_name is None:
+            return None
+        return self.company_name

@@ -1,4 +1,6 @@
-from sqlalchemy import select
+from operator import or_
+
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -18,9 +20,23 @@ def create_contact(db: Session, data: ContactCreate):
     return contact
 
 
-def list_contacts(db: Session):
-    query = select(Contact).order_by(Contact.id)
-    return db.scalars(query).all()
+def list_contacts(
+    db: Session, company_id: int | None, search: str | None, limit: int, offset: int
+):
+    filters = []
+    if company_id is not None:
+        filters.append(Contact.company_id == company_id)
+    if search is not None:
+        pattern = f"%{search}%"
+        filters.append(
+            or_(Contact.first_name.ilike(pattern), Contact.email.ilike(pattern))
+        )
+    total = db.scalar(select(func.count(Contact.id)).where(*filters))
+    query = (
+        select(Contact).where(*filters).order_by(Contact.id).limit(limit).offset(offset)
+    )
+    contacts = db.scalars(query).all()
+    return {"items": contacts, "total": total}
 
 
 def find_contact(db: Session, contact_id: int):
