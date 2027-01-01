@@ -33,6 +33,6 @@ class Contact(Base):
 
     @property
     def company_name(self) -> str | None:
-        if self.company_name is None:
+        if self.company is None:
             return None
-        return self.company_name
+        return self.company.name
