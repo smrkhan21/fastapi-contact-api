@@ -1,15 +1,10 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, status
 
 from app import service
-from app.database import get_db
+from app.dependencies import DbSession
 from app.schemas import ContactCreate, ContactResponse
 
 router = APIRouter(prefix="/contacts", tags=["Contacts"])
-
-DbSession = Annotated[Session, Depends(get_db)]
 
 
 def get_contact_or_404(db: DbSession, contact_id: int):
