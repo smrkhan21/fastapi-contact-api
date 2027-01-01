@@ -27,7 +27,7 @@ class Contact(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     company_id: Mapped[int | None] = mapped_column(
-        ForeignKey("companies.id", name="fk_contacts_company_id")
+        ForeignKey("companies.id", name="fk_contacts_company_id"), index=True
     )
     company: Mapped[Company | None] = relationship(back_populates="contacts")
 
