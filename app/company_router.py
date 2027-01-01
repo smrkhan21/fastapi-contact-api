@@ -1,21 +1,10 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app import service
-from app.dependencies import DbSession
+from app.dependencies import DbSession, get_company_or_404
 from app.schemas import CompanyCreate, CompanyResponse, ContactResponse
 
 router = APIRouter(prefix="/companies", tags=["Companies"])
-
-
-def get_company_or_404(db: DbSession, company_id: int):
-    company = service.find_company(db, company_id)
-
-    if company is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Company not found"
-        )
-
-    return company
 
 
 @router.post("", response_model=CompanyResponse, status_code=status.HTTP_201_CREATED)

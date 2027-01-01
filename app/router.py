@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app import service
-from app.dependencies import DbSession
+from app.dependencies import DbSession, get_company_or_404
 from app.schemas import ContactCreate, ContactResponse
 
 router = APIRouter(prefix="/contacts", tags=["Contacts"])
@@ -16,11 +16,8 @@ def get_contact_or_404(db: DbSession, contact_id: int):
 
 @router.post("", response_model=ContactResponse, status_code=status.HTTP_201_CREATED)
 def create_contact(data: ContactCreate, db: DbSession):
-    company_id = data.company_id
-    if company_id is not None:
-        company = service.find_company(db, company_id)
-        if company is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Company not found")
+    if data.company_id is not None:
+        get_company_or_404(db, company_id=data.company_id)
     contact = service.create_contact(db, data)
     if contact is None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Email already exists")
@@ -39,6 +36,8 @@ def find_contact(db: DbSession, contact_id: int):
 
 @router.put("/{contact_id}", response_model=ContactResponse)
 def update_contact(db: DbSession, contact_id: int, data: ContactCreate):
+    if data.company_id is not None:
+        get_company_or_404(db, company_id=data.company_id)
     contact = get_contact_or_404(db, contact_id)
     contact_updated = service.update_contact(db, contact, data)
 

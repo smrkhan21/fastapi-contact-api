@@ -76,11 +76,3 @@ def update_company(db: Session, company: Company, data: CompanyCreate):
         return None
     db.refresh(company)
     return company
-
-
-def get_company_with_contacts(db: Session, company_id: int):
-    return (
-        db.query(Contact, Company)
-        .outerjoin(Company, Contact.company_id == Company.id)
-        .all()
-    )
