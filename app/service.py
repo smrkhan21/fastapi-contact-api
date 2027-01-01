@@ -1,6 +1,6 @@
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models import Company, Contact
 from app.schemas import CompanyCreate, ContactCreate
@@ -31,7 +31,12 @@ def list_contacts(
         )
     total = db.scalar(select(func.count(Contact.id)).where(*filters))
     query = (
-        select(Contact).where(*filters).order_by(Contact.id).limit(limit).offset(offset)
+        select(Contact)
+        .options(selectinload(Contact.company))
+        .where(*filters)
+        .order_by(Contact.id)
+        .limit(limit)
+        .offset(offset)
     )
     contacts = db.scalars(query).all()
     return {"items": contacts, "total": total}
