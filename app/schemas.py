@@ -8,7 +8,7 @@ class CompanyCreate(BaseModel):
     name: str = Field(min_length=1, max_length=255)
 
 
-class CompanyResponse(BaseException):
+class CompanyResponse(BaseModel):
     id: int
     name: str
 
