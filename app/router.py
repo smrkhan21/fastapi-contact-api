@@ -1,8 +1,10 @@
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app import service
 from app.dependencies import DbSession, get_company_or_404
-from app.schemas import ContactCreate, ContactResponse
+from app.schemas import ContactCreate, ContactList, ContactResponse
 
 router = APIRouter(prefix="/contacts", tags=["Contacts"])
 
@@ -24,9 +26,15 @@ def create_contact(data: ContactCreate, db: DbSession):
     return contact
 
 
-@router.get("", response_model=list[ContactResponse])
-def list_contacts(db: DbSession):
-    return service.list_contacts(db)
+@router.get("", response_model=ContactList)
+def list_contacts(
+    db: DbSession,
+    company_id: int | None = None,
+    search: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    return service.list_contacts(db, company_id, search, limit, offset)
 
 
 @router.get("/{contact_id}", response_model=ContactResponse)
